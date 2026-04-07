@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import Sidebar from "../components/Sidebar";
+import { TODO_API_BASE_URL } from "../config";
 
 const AVATAR_COLORS = ["#6366f1","#ec4899","#10b981","#f59e0b","#ef4444","#8b5cf6","#06b6d4","#f97316"];
 
@@ -45,7 +46,7 @@ export default function Settings({ darkMode, setDarkMode, sidebarOpen, setSideba
 
   const saveProfile = async () => {
     try {
-      await axios.put(`http://localhost:5000/api/auth/updateProfile/${user._id}`, { username, email, bio, avatarColor });
+      await axios.put(`${TODO_API_BASE_URL}/auth/updateProfile/${user._id}`, { username, email, bio, avatarColor });
       const updated = { ...user, username, email, bio, avatarColor };
       localStorage.setItem("user", JSON.stringify(updated));
       setUser(updated);
@@ -58,7 +59,7 @@ export default function Settings({ darkMode, setDarkMode, sidebarOpen, setSideba
     if (newPass !== confirmPass)              return showToast("New passwords don't match", "error");
     if (newPass.length < 6)                  return showToast("Min 6 characters", "error");
     try {
-      await axios.put(`http://localhost:5000/api/auth/changePassword/${user._id}`, { currentPass, newPass });
+      await axios.put(`${TODO_API_BASE_URL}/auth/changePassword/${user._id}`, { currentPass, newPass });
       setCurrentPass(""); setNewPass(""); setConfirmPass("");
       showToast("Password changed ✓");
     } catch (err) { showToast(err.response?.data?.message || "Error changing password", "error"); }
@@ -73,7 +74,7 @@ export default function Settings({ darkMode, setDarkMode, sidebarOpen, setSideba
 
   const exportJSON = async () => {
     try {
-      const res = await fetch(`http://localhost:5000/api/todo/todos/${user._id}`);
+      const res = await fetch(`${TODO_API_BASE_URL}/todo/todos/${user._id}`);
       const todos = await res.json();
       const blob = new Blob([JSON.stringify(todos, null, 2)], { type:"application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `tasks-${new Date().toISOString().split("T")[0]}.json`; a.click();
@@ -83,7 +84,7 @@ export default function Settings({ darkMode, setDarkMode, sidebarOpen, setSideba
 
   const exportCSV = async () => {
     try {
-      const res = await fetch(`http://localhost:5000/api/todo/todos/${user._id}`);
+      const res = await fetch(`${TODO_API_BASE_URL}/todo/todos/${user._id}`);
       const todos = await res.json();
       const header = "Program,Date,Time,Priority,Category,Completed,Note\n";
       const rows = todos.map(t => `"${t.program}","${t.date}","${t.time}","${t.priority||""}","${t.category||""}","${t.completed}","${(t.note||"").replace(/"/g,'""')}"`).join("\n");
@@ -96,7 +97,7 @@ export default function Settings({ darkMode, setDarkMode, sidebarOpen, setSideba
   const deleteAllTasks = async () => {
     if (!window.confirm("Delete ALL tasks? This cannot be undone.")) return;
     try {
-      await axios.delete(`http://localhost:5000/api/todo/deleteAll/${user._id}`);
+      await axios.delete(`${TODO_API_BASE_URL}/todo/deleteAll/${user._id}`);
       showToast("All tasks deleted");
     } catch { showToast("Error deleting tasks", "error"); }
   };

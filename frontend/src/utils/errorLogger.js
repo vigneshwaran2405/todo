@@ -1,4 +1,5 @@
 import axios from "axios";
+import { OIP_API_BASE_URL } from "../config";
 
 /**
  * Send an event/error to the OIP server.
@@ -12,7 +13,7 @@ import axios from "axios";
 const logError = async (error, component, type = "error", message = null) => {
   try {
     const user = JSON.parse(localStorage.getItem("user"));
-    await axios.post("http://localhost:5001/api/errors", {
+    await axios.post(`${OIP_API_BASE_URL}/errors`, {
       user:      user ? user.email : "anonymous",
       component,
       errorType: type,

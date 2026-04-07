@@ -11,7 +11,25 @@ const todoRoutes = require("./routes/todoRoutes")
 const axios = require("axios");
 const app = express()
 
-app.use(cors())
+const allowedOrigins = (
+  process.env.CLIENT_URLS ||
+  "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+  },
+};
+
+app.use(cors(corsOptions))
 app.use(express.json())
 
 connectDB();
@@ -19,6 +37,8 @@ connectDB();
 app.use("/api/auth", authRoutes);
 app.use("/api/todo", todoRoutes);
 
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
+import { TODO_API_BASE_URL } from "../config";
 
 const DAYS    = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const MONTHS  = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -56,7 +57,7 @@ export default function Analytics({ darkMode, setDarkMode, sidebarOpen, setSideb
 
   useEffect(() => {
     if (!user) return;
-    fetch(`http://localhost:5000/api/todo/todos/${user._id}`)
+    fetch(`${TODO_API_BASE_URL}/todo/todos/${user._id}`)
       .then(r => r.json())
       .then(d => setTodos(Array.isArray(d) ? d : []));
   }, []);

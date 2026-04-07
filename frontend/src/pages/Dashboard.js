@@ -3,6 +3,7 @@ import axios from "axios";
 import socket from "../socket";
 import logError from "../utils/errorLogger";
 import Sidebar from "../components/Sidebar";
+import { TODO_API_BASE_URL } from "../config";
 
 const PRIORITY_OPTIONS = ["Low", "Medium", "High"];
 const PRIORITY_COLORS = {
@@ -85,7 +86,7 @@ export default function Dashboard({ darkMode, setDarkMode, sidebarOpen, setSideb
   const loadTodos = async () => {
     if (!user) return;
     try {
-      const res  = await fetch(`http://localhost:5000/api/todo/todos/${user._id}`);
+      const res  = await fetch(`${TODO_API_BASE_URL}/todo/todos/${user._id}`);
       const data = await res.json();
       setTodos(Array.isArray(data) ? data : []);
     } catch (err) { console.log(err); }
@@ -121,10 +122,10 @@ export default function Dashboard({ darkMode, setDarkMode, sidebarOpen, setSideb
     }
     try {
       if (editId) {
-        await axios.put(`http://localhost:5000/api/todo/updateTodo/${editId}`, { date, time, program, emoji, alarm, priority, category, note });
+        await axios.put(`${TODO_API_BASE_URL}/todo/updateTodo/${editId}`, { date, time, program, emoji, alarm, priority, category, note });
         showToast("Task updated ✓");
       } else {
-        await axios.post("http://localhost:5000/api/todo/addTodo", { userId: user._id, date, time, program, emoji, alarm, priority, category, note });
+        await axios.post(`${TODO_API_BASE_URL}/todo/addTodo`, { userId: user._id, date, time, program, emoji, alarm, priority, category, note });
         showToast("Task added ✓");
       }
       resetForm(); setShowForm(false); loadTodos();
@@ -136,7 +137,7 @@ export default function Dashboard({ darkMode, setDarkMode, sidebarOpen, setSideb
 
   const toggleDone = async (id, current) => {
     try {
-      await axios.put(`http://localhost:5000/api/todo/updateTodo/${id}`, { completed: !current });
+      await axios.put(`${TODO_API_BASE_URL}/todo/updateTodo/${id}`, { completed: !current });
       setTodos(prev => prev.map(t => t._id === id ? { ...t, completed: !current } : t));
       showToast(!current ? "Task completed! 🎉" : "Marked as pending");
     } catch { showToast("Update failed", "error"); }
@@ -145,7 +146,7 @@ export default function Dashboard({ darkMode, setDarkMode, sidebarOpen, setSideb
   const deleteTodo = async (id) => {
     try {
       const deleted = todos.find(t => t._id === id);
-      await axios.delete(`http://localhost:5000/api/todo/deleteTodo/${id}`);
+      await axios.delete(`${TODO_API_BASE_URL}/todo/deleteTodo/${id}`);
       setTodos(prev => prev.filter(t => t._id !== id));
       showToast("Task deleted"); setConfirmDelete(null);
       logError(null, "Dashboard", "task_deleted", `Task deleted by ${user.email}: ${deleted?.program || id}`);

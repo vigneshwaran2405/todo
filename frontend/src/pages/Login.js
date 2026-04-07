@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import socket from "../socket";
 import logError from "../utils/errorLogger";
+import { TODO_API_BASE_URL } from "../config";
 
 export default function Login() {
   const [email,    setEmail]    = useState("");
@@ -19,7 +20,7 @@ export default function Login() {
     }
     setError(""); setLoading(true);
     try {
-      const res  = await fetch("http://localhost:5000/api/auth/login", {
+      const res  = await fetch(`${TODO_API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
